@@ -3,8 +3,10 @@ import { ProfilePage } from "../pages/ProfilePage.js";
 import { RepositoryPage } from "../pages/RepositoryPage.js";
 import { SearchPage } from "../pages/SearchPage.js";
 import { GitHubApiService } from "../services/GitHubApiService.js";
+import { attachTestScreenshot } from "./helpers/screenshot.js";
 
 type TestFixtures = {
+  captureScreenshot: void;
   githubApi: GitHubApiService;
   profilePage: ProfilePage;
   repositoryPage: RepositoryPage;
@@ -12,6 +14,10 @@ type TestFixtures = {
 };
 
 export const test = base.extend<TestFixtures>({
+  captureScreenshot: async ({ page }, use, testInfo) => {
+    await use();
+    await attachTestScreenshot(page, testInfo);
+  },
   githubApi: async ({ request }, use) => {
     await use(new GitHubApiService(request));
   },

@@ -7,6 +7,7 @@ test.describe("GitHub public UI", () => {
     page,
     repositoryPage,
     searchPage,
+    captureScreenshot: _captureScreenshot,
   }) => {
     await searchPage.openRepositorySearch(githubData.repository.searchQuery);
 
@@ -23,7 +24,11 @@ test.describe("GitHub public UI", () => {
     await expect(repositoryPage.repositoryNameLink(githubData.repository.name)).toBeVisible();
   });
 
-  test("validates a public user profile", async ({ page, profilePage }) => {
+  test("validates a public user profile", async ({
+    page,
+    profilePage,
+    captureScreenshot: _captureScreenshot,
+  }) => {
     await profilePage.openProfile(githubData.profile.username);
 
     await expect(page).toHaveURL(
@@ -32,7 +37,11 @@ test.describe("GitHub public UI", () => {
     await expect(profilePage.profileHeading(githubData.profile.name)).toBeVisible();
   });
 
-  test("verifies public repository details", async ({ page, repositoryPage }) => {
+  test("verifies public repository details", async ({
+    page,
+    repositoryPage,
+    captureScreenshot: _captureScreenshot,
+  }) => {
     await repositoryPage.openRepository(
       githubData.repository.owner,
       githubData.repository.name,

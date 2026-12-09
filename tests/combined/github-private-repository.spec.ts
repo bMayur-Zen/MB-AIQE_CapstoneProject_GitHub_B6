@@ -20,6 +20,7 @@ test.describe("GitHub authenticated combined scenario", () => {
     page,
     githubApi,
     repositoryPage,
+    captureScreenshot: _captureScreenshot,
   }) => {
     test.skip(
       !writeTestEnabled,

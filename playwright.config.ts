@@ -25,7 +25,7 @@ export default defineConfig({
     baseURL: env.githubBaseUrl,
     actionTimeout: 10_000,
     navigationTimeout: 30_000,
-    screenshot: "only-on-failure",
+    screenshot: "off",
     trace: "on-first-retry",
   },
   projects: [

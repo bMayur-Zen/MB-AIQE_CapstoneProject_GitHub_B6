@@ -7,6 +7,7 @@ test("opens API-retrieved public repository details in the UI", async ({
   page,
   githubApi,
   repositoryPage,
+  captureScreenshot: _captureScreenshot,
 }) => {
   const response = await githubApi.getRepository(
     githubData.repository.owner,
