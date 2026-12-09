@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { GitHubApiService } from "../../services/GitHubApiService.js";
+import { expect, test } from "../fixtures.js";
 import { env, requireGitHubCredentials } from "../../config/env.js";
 import {
   isAuthenticatedUser,
@@ -10,9 +9,8 @@ import {
 import githubData from "../../test-data/github.json";
 
 test.describe("GitHub public API", () => {
-  test("retrieves public repository details", async ({ request }) => {
-    const service = new GitHubApiService(request);
-    const response = await service.getRepository(
+  test("retrieves public repository details", async ({ githubApi }) => {
+    const response = await githubApi.getRepository(
       githubData.repository.owner,
       githubData.repository.name,
     );
@@ -34,10 +32,9 @@ test.describe("GitHub public API", () => {
     expect(body.default_branch.length).toBeGreaterThan(0);
   });
 
-  test("retrieves a bounded list of public user repositories", async ({ request }) => {
-    const service = new GitHubApiService(request);
+  test("retrieves a bounded list of public user repositories", async ({ githubApi }) => {
     const perPage = githubData.api.repositoryListLimit;
-    const response = await service.listUserRepositories(
+    const response = await githubApi.listUserRepositories(
       githubData.api.repositoriesUsername,
       perPage,
     );
@@ -55,9 +52,8 @@ test.describe("GitHub public API", () => {
     expect(body[0].html_url).toMatch(/^https:\/\/github\.com\//);
   });
 
-  test("returns a not-found response for a nonexistent repository", async ({ request }) => {
-    const service = new GitHubApiService(request);
-    const response = await service.getRepository(
+  test("returns a not-found response for a nonexistent repository", async ({ githubApi }) => {
+    const response = await githubApi.getRepository(
       githubData.repository.owner,
       githubData.api.nonexistentRepository,
     );
@@ -74,15 +70,14 @@ test.describe("GitHub public API", () => {
 });
 
 test.describe("GitHub authenticated API", () => {
-  test("retrieves the authenticated user", async ({ request }) => {
+  test("retrieves the authenticated user", async ({ githubApi }) => {
     test.skip(
       !env.githubUsername || !env.githubToken,
       "Set GITHUB_USERNAME and GITHUB_TOKEN in .env to run this authenticated test.",
     );
 
     const { username, token } = requireGitHubCredentials();
-    const service = new GitHubApiService(request);
-    const response = await service.getAuthenticatedUser(token);
+    const response = await githubApi.getAuthenticatedUser(token);
 
     expect(response.status()).toBe(200);
 

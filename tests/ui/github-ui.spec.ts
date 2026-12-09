@@ -1,15 +1,13 @@
-import { expect, test } from "@playwright/test";
-import { ProfilePage } from "../../pages/ProfilePage.js";
-import { RepositoryPage } from "../../pages/RepositoryPage.js";
-import { SearchPage } from "../../pages/SearchPage.js";
+import { expect, test } from "../fixtures.js";
 import { env } from "../../config/env.js";
 import githubData from "../../test-data/github.json";
 
 test.describe("GitHub public UI", () => {
-  test("searches for a public repository and opens its result", async ({ page }) => {
-    const searchPage = new SearchPage(page);
-    const repositoryPage = new RepositoryPage(page);
-
+  test("searches for a public repository and opens its result", async ({
+    page,
+    repositoryPage,
+    searchPage,
+  }) => {
     await searchPage.openRepositorySearch(githubData.repository.searchQuery);
 
     const result = searchPage.repositoryResult(githubData.repository.fullName);
@@ -25,9 +23,7 @@ test.describe("GitHub public UI", () => {
     await expect(repositoryPage.repositoryNameLink(githubData.repository.name)).toBeVisible();
   });
 
-  test("validates a public user profile", async ({ page }) => {
-    const profilePage = new ProfilePage(page);
-
+  test("validates a public user profile", async ({ page, profilePage }) => {
     await profilePage.openProfile(githubData.profile.username);
 
     await expect(page).toHaveURL(
@@ -36,9 +32,7 @@ test.describe("GitHub public UI", () => {
     await expect(profilePage.profileHeading(githubData.profile.name)).toBeVisible();
   });
 
-  test("verifies public repository details", async ({ page }) => {
-    const repositoryPage = new RepositoryPage(page);
-
+  test("verifies public repository details", async ({ page, repositoryPage }) => {
     await repositoryPage.openRepository(
       githubData.repository.owner,
       githubData.repository.name,

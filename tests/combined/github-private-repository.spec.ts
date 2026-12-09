@@ -1,9 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures.js";
 import { env, requireGitHubCredentials } from "../../config/env.js";
-import { RepositoryPage } from "../../pages/RepositoryPage.js";
-import { GitHubApiService } from "../../services/GitHubApiService.js";
 import { isCreatedRepository } from "../helpers/githubApiResponseGuards.js";
 
 const storageStatePath = env.githubStorageState
@@ -20,7 +18,8 @@ test.use({
 test.describe("GitHub authenticated combined scenario", () => {
   test("creates a private repository through the API, verifies it in the UI, and deletes it", async ({
     page,
-    request,
+    githubApi,
+    repositoryPage,
   }) => {
     test.skip(
       !writeTestEnabled,
@@ -28,13 +27,12 @@ test.describe("GitHub authenticated combined scenario", () => {
     );
 
     const { username, token } = requireGitHubCredentials();
-    const api = new GitHubApiService(request);
     const repositoryName = `playwright-capstone-${Date.now()}`;
     let repositoryCreated = false;
     let testFailure: unknown;
 
     try {
-      const createResponse = await api.createPrivateRepository(repositoryName, token);
+      const createResponse = await githubApi.createPrivateRepository(repositoryName, token);
       repositoryCreated = createResponse.status() === 201;
       expect(createResponse.status()).toBe(201);
 
@@ -49,7 +47,6 @@ test.describe("GitHub authenticated combined scenario", () => {
       expect(body.private).toBe(true);
       expect(new URL(body.html_url).origin).toBe(new URL(env.githubBaseUrl).origin);
 
-      const repositoryPage = new RepositoryPage(page);
       await repositoryPage.openRepositoryUrl(body.html_url);
 
       await expect(page).toHaveURL(body.html_url);
@@ -60,7 +57,7 @@ test.describe("GitHub authenticated combined scenario", () => {
 
     if (repositoryCreated) {
       try {
-        const deleteResponse = await api.deleteRepository(
+        const deleteResponse = await githubApi.deleteRepository(
           username,
           repositoryName,
           token,
