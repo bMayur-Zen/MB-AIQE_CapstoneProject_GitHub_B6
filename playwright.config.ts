@@ -7,9 +7,13 @@ export default defineConfig({
   reporter: process.env.CI
     ? [
         ["list"],
+        ["allure-playwright", { resultsDir: "allure-results" }],
         ["html", { outputFolder: "playwright-report", open: "never" }],
       ]
-    : "list",
+    : [
+        ["list"],
+        ["allure-playwright", { resultsDir: "allure-results" }],
+      ],
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
   timeout: process.env.CI ? 45_000 : 30_000,
