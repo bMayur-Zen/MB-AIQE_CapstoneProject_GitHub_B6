@@ -1,0 +1,17 @@
+{
+  "repository": {
+    "owner": "microsoft",
+    "name": "playwright",
+    "fullName": "microsoft/playwright",
+    "searchQuery": "microsoft/playwright"
+  },
+  "api": {
+    "repositoriesUsername": "github",
+    "repositoryListLimit": 5,
+    "nonexistentRepository": "repository-that-does-not-exist-for-capstone-tests"
+  },
+  "profile": {
+    "username": "github",
+    "name": "GitHub"
+  }
+}

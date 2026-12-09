@@ -1,0 +1,11 @@
+node_modules/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+
+# Playwright storage state can contain cookies and access tokens.
+.auth/
+**/storageState*.json
+**/auth-state*.json
