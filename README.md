@@ -286,6 +286,8 @@ To run authenticated tests locally:
    npm.cmd test -- tests/api/github-api.spec.ts tests/combined/
    ```
 
+Write-capable repository tests require `GITHUB_ENABLE_WRITE_TESTS=true`. The CI read-only job sets it to `false`, so these tests are skipped before checking for credentials; the manually dispatched authenticated job enables them and supplies the test account credentials.
+
 The private-repository test:
 
 - Creates a uniquely named private repository

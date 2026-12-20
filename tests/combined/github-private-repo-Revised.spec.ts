@@ -5,6 +5,10 @@ import { env } from '../../config/env.js';
 const apiUrl = (path: string) => new URL(path, env.githubApiUrl).toString();
 
 test('GitHub Repository CRUD API Test', async ({ request }) => {
+  test.skip(
+    !env.enableWriteTests,
+    'Set GITHUB_ENABLE_WRITE_TESTS=true to run this write-capable test.',
+  );
 
   const token = process.env.GITHUB_TOKEN;
 
