@@ -3,6 +3,7 @@ import { env } from "../../config/env.js";
 import githubData from "../../test-data/github.json";
 
 test.describe("GitHub public UI", () => {
+  // This test suite is designed to validate the public UI of GitHub, including searching for repositories, viewing user profiles, and verifying repository details. It uses Playwright for browser automation and testing.
   test("searches for a public repository and opens its result", async ({
     page,
     repositoryPage,
@@ -24,6 +25,7 @@ test.describe("GitHub public UI", () => {
     await expect(repositoryPage.repositoryNameLink(githubData.repository.name)).toBeVisible();
   });
 
+  // This test validates that a public user profile can be accessed and displays the correct information. It checks that the profile page loads successfully and that the user's name is visible on the page.
   test("validates a public user profile", async ({
     page,
     profilePage,
@@ -37,6 +39,7 @@ test.describe("GitHub public UI", () => {
     await expect(profilePage.profileHeading(githubData.profile.name)).toBeVisible();
   });
 
+  // This test verifies the details of a public repository. It checks that the repository page loads successfully and displays the correct repository name.
   test("verifies public repository details", async ({
     page,
     repositoryPage,

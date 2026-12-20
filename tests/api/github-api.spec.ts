@@ -8,6 +8,7 @@ import {
 } from "../helpers/githubApiResponseGuards.js";
 import githubData from "../../test-data/github.json";
 
+// This test suite is designed to validate the public API of GitHub, including retrieving repository details, listing user repositories, and handling error responses. It uses Playwright for API testing.
 test.describe("GitHub public API", () => {
   test("retrieves public repository details", async ({ githubApi }) => {
     const response = await githubApi.getRepository(
@@ -32,6 +33,7 @@ test.describe("GitHub public API", () => {
     expect(body.default_branch.length).toBeGreaterThan(0);
   });
 
+  // This test retrieves a bounded list of public user repositories and validates the response. It checks that the response status is 200, the list is not empty, and the number of repositories returned does not exceed the specified limit.
   test("retrieves a bounded list of public user repositories", async ({ githubApi }) => {
     const perPage = githubData.api.repositoryListLimit;
     const response = await githubApi.listUserRepositories(
@@ -52,6 +54,7 @@ test.describe("GitHub public API", () => {
     expect(body[0].html_url).toMatch(/^https:\/\/github\.com\//);
   });
 
+  // This test returns a not-found response for a nonexistent repository. It checks that the response status is 404 and the error message is correct.
   test("returns a not-found response for a nonexistent repository", async ({ githubApi }) => {
     const response = await githubApi.getRepository(
       githubData.repository.owner,
@@ -69,6 +72,7 @@ test.describe("GitHub public API", () => {
   });
 });
 
+// This test suite is designed to validate the authenticated API of GitHub, including retrieving the authenticated user. It uses Playwright for API testing and requires valid GitHub credentials to run.
 test.describe("GitHub authenticated API", () => {
   test("retrieves the authenticated user", async ({ githubApi }) => {
     test.skip(
