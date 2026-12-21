@@ -23,6 +23,8 @@ jobs:
     name: Read-only UI and API tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      pages_report_available: ${{ steps.pages-report.outputs.available }}
     env:
       CI: "true"
       GITHUB_ENABLE_WRITE_TESTS: "false"
@@ -62,8 +64,19 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Prepare Allure report for GitHub Pages
-        if: ${{ always() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && hashFiles('allure-report/index.html') != '' }}
+      - name: Check for Allure report for GitHub Pages
+        id: pages-report
+        if: ${{ always() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+        shell: bash
+        run: |
+          if [[ -f allure-report/index.html ]]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload Allure report for GitHub Pages
+        if: ${{ steps.pages-report.outputs.available == 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: allure-report/
@@ -71,7 +84,7 @@ jobs:
   deploy-report:
     name: Deploy Allure report
     needs: read-only
-    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.read-only.outputs.pages_report_available == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write

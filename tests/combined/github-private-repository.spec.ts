@@ -1,4 +1,4 @@
-/*import { existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, test } from "../fixtures.js";
 import { env, requireGitHubCredentials } from "../../config/env.js";
@@ -83,4 +83,4 @@ test.describe("GitHub authenticated combined scenario", () => {
       throw testFailure;
     }
   });
-});*/
+});
