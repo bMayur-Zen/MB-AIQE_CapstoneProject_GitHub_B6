@@ -12,8 +12,7 @@
   "include": [
     "playwright.config.ts",
     "config/**/*.ts",
-    "pages/**/*.ts",
-    "services/**/*.ts",
+    "src/**/*.ts",
     "tests/**/*.ts",
     "test-data/**/*.json"
   ]

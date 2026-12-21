@@ -40,29 +40,31 @@ An end-to-end test automation project built with Playwright and TypeScript. The 
 |-- .github/workflows/playwright.yml  # Read-only and authenticated CI jobs
 |-- config/
 |   `-- env.ts                        # Environment URL and credential configuration
-|-- pages/
-|   |-- BasePage.ts                   # Shared navigation and path handling
-|   |-- SearchPage.ts                 # GitHub repository search
-|   |-- ProfilePage.ts                # GitHub user profile
-|   `-- RepositoryPage.ts             # GitHub repository page
+|-- src/
+|   |-- Fixtures/
+|   |   `-- fixtures.ts               # Custom Playwright fixtures
+|   |-- pages/
+|   |   |-- BasePage.ts               # Shared navigation and path handling
+|   |   |-- SearchPage.ts             # GitHub repository search
+|   |   |-- ProfilePage.ts            # GitHub user profile
+|   |   `-- RepositoryPage.ts         # GitHub repository page
+|   |-- services/
+|   |   `-- GitHubApiService.ts       # GitHub REST API request methods
+|   `-- utils/
+|       |-- githubApiResponseGuards.ts
+|       `-- screenshot.ts
 |-- scripts/
 |   `-- clear-allure-results.cjs      # Clears Allure result files before a run
-|-- services/
-|   `-- GitHubApiService.ts           # GitHub REST API request methods
 |-- test-data/
 |   `-- github.json                   # Shared repository, profile, and API test data
 |-- tests/
-|   |-- fixtures.ts                   # Custom Playwright fixtures
 |   |-- api/
 |   |   `-- github-api.spec.ts        # Public and authenticated API tests
 |   |-- ui/
 |   |   `-- github-ui.spec.ts         # Public UI tests
 |   |-- combined/
 |   |   |-- github-ui-api.spec.ts     # API response verified through the UI
-|   |   `-- github-private-repository.spec.ts
-|   `-- helpers/
-|       |-- githubApiResponseGuards.ts
-|       `-- screenshot.ts
+|   `-- combined/github-private-repository.spec.ts
 |-- .env.example                      # Example environment variables
 |-- playwright.config.ts              # Browser, timeout, reporter, and CI settings
 |-- package.json
@@ -225,7 +227,7 @@ In CI, Playwright HTML reports, Allure reports, traces for failed retries, and t
 
 ### Page Objects
 
-Reusable browser interactions live in `pages/`. Test files should contain scenario intent and assertions, while Page Objects contain navigation and locators.
+Reusable browser interactions live in `src/pages/`. Test files should contain scenario intent and assertions, while Page Objects contain navigation and locators.
 
 For example, `SearchPage.openRepositorySearch()` builds the GitHub search URL and `RepositoryPage.repositoryNameLink()` creates a resilient role-based locator.
 
@@ -241,7 +243,7 @@ For example, `SearchPage.openRepositorySearch()` builds the GitHub search URL an
 
 ### API Service
 
-[GitHubApiService](services/GitHubApiService.ts) centralizes REST endpoints and HTTP headers. It includes public repository requests, repository list requests, authenticated-user requests, and guarded repository creation/deletion methods.
+[GitHubApiService](src/services/GitHubApiService.ts) centralizes REST endpoints and HTTP headers. It includes public repository requests, repository list requests, authenticated-user requests, and guarded repository creation/deletion methods.
 
 ### Response Validation
 

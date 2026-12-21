@@ -1,6 +1,6 @@
-import { expect, test } from "../fixtures.js";
+import { expect, test } from "../../src/Fixtures/fixtures.js";
 import { env } from "../../config/env.js";
-import { isRepositoryDetails } from "../helpers/githubApiResponseGuards.js";
+import { isRepositoryDetails } from "../../src/utils/githubApiResponseGuards.js";
 import githubData from "../../test-data/github.json";
 
 test("opens API-retrieved public repository details in the UI", async ({

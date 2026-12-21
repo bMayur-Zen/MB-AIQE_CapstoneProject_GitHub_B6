@@ -1,4 +1,4 @@
-import { expect, test } from "../fixtures.js";
+import { expect, test } from "../../src/Fixtures/fixtures.js";
 import { env } from "../../config/env.js";
 import githubData from "../../test-data/github.json";
 

@@ -3,7 +3,7 @@ import { ProfilePage } from "../pages/ProfilePage.js";
 import { RepositoryPage } from "../pages/RepositoryPage.js";
 import { SearchPage } from "../pages/SearchPage.js";
 import { GitHubApiService } from "../services/GitHubApiService.js";
-import { attachTestScreenshot } from "./helpers/screenshot.js";
+import { attachTestScreenshot } from "../utils/screenshot.js";
 
 type TestFixtures = {
   captureScreenshot: void;

@@ -101,25 +101,27 @@ The read-only combined scenario fetches a known public repository through the AP
 ## Suggested project structure
 
 ```text
+src/
+  Fixtures/
+    fixtures.ts
+  pages/
+    BasePage.ts
+    SearchPage.ts
+    ProfilePage.ts
+    RepositoryPage.ts
+  services/
+    GitHubApiService.ts
+  utils/
+    githubApiResponseGuards.ts
+    screenshot.ts
 tests/
   ui/
   api/
   combined/
-  helpers/
-    githubApiResponseGuards.ts
-pages/
-  BasePage.ts
-  SearchPage.ts
-  ProfilePage.ts
-  RepositoryPage.ts
-services/
-  GitHubApiService.ts
 config/
   env.ts
 test-data/
   github.json
-utils/
-  ScreenshotUtil.ts
 .env.example
 playwright.config.ts
 .github/

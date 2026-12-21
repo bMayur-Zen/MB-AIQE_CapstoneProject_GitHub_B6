@@ -1,11 +1,11 @@
-import { expect, test } from "../fixtures.js";
+import { expect, test } from "../../src/Fixtures/fixtures.js";
 import { env, requireGitHubCredentials } from "../../config/env.js";
 import {
   isAuthenticatedUser,
   isGitHubError,
   isRepositoryDetails,
   isRepositoryList,
-} from "../helpers/githubApiResponseGuards.js";
+} from "../../src/utils/githubApiResponseGuards.js";
 import githubData from "../../test-data/github.json";
 
 // This test suite is designed to validate the public API of GitHub, including retrieving repository details, listing user repositories, and handling error responses. It uses Playwright for API testing.

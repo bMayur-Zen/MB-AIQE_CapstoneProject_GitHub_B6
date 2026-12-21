@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { env } from "../config/env.js";
+import { env } from "../../config/env.js";
 import { BasePage } from "./BasePage.js";
 
 export class RepositoryPage extends BasePage {
