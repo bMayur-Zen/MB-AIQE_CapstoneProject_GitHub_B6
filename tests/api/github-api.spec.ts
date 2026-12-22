@@ -1,5 +1,6 @@
 import { expect, test } from "../../src/Fixtures/fixtures.js";
 import { env, requireGitHubCredentials } from "../../config/env.js";
+import { EnvironmentVariable, HttpStatus } from "../../config/enums.js";
 import {
   isAuthenticatedUser,
   isGitHubError,
@@ -16,7 +17,7 @@ test.describe("GitHub public API", () => {
       githubData.repository.name,
     );
 
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(HttpStatus.Ok);
 
     const body: unknown = await response.json();
     if (!isRepositoryDetails(body)) {
@@ -41,7 +42,7 @@ test.describe("GitHub public API", () => {
       perPage,
     );
 
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(HttpStatus.Ok);
 
     const body: unknown = await response.json();
     if (!isRepositoryList(body)) {
@@ -61,7 +62,7 @@ test.describe("GitHub public API", () => {
       githubData.api.nonexistentRepository,
     );
 
-    expect(response.status()).toBe(404);
+    expect(response.status()).toBe(HttpStatus.NotFound);
 
     const body: unknown = await response.json();
     if (!isGitHubError(body)) {
@@ -77,13 +78,13 @@ test.describe("GitHub authenticated API", () => {
   test("retrieves the authenticated user", async ({ githubApi }) => {
     test.skip(
       !env.githubUsername || !env.githubToken,
-      "Set GITHUB_USERNAME and GITHUB_TOKEN in .env to run this authenticated test.",
+      `Set ${EnvironmentVariable.GitHubUsername} and ${EnvironmentVariable.GitHubToken} in .env to run this authenticated test.`,
     );
 
     const { username, token } = requireGitHubCredentials();
     const response = await githubApi.getAuthenticatedUser(token);
 
-    expect(response.status()).toBe(200);
+    expect(response.status()).toBe(HttpStatus.Ok);
 
     const body: unknown = await response.json();
     if (!isAuthenticatedUser(body)) {

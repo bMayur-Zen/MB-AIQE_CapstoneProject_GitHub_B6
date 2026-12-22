@@ -1,5 +1,6 @@
 import { expect, test } from "../../src/Fixtures/fixtures.js";
 import { env } from "../../config/env.js";
+import { HttpStatus } from "../../config/enums.js";
 import { isRepositoryDetails } from "../../src/utils/githubApiResponseGuards.js";
 import githubData from "../../test-data/github.json";
 
@@ -14,7 +15,7 @@ test("opens API-retrieved public repository details in the UI", async ({
     githubData.repository.name,
   );
 
-  expect(response.status()).toBe(200);
+  expect(response.status()).toBe(HttpStatus.Ok);
 
   const body: unknown = await response.json();
   if (!isRepositoryDetails(body)) {

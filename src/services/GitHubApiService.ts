@@ -1,5 +1,11 @@
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import { env } from "../../config/env.js";
+import {
+  ApiPathSegment,
+  AuthorizationScheme,
+  GitHubMediaType,
+  HttpHeader,
+} from "../../config/enums.js";
 
 export class GitHubApiService {
   constructor(
@@ -8,9 +14,12 @@ export class GitHubApiService {
   ) {}
 
   getRepository(owner: string, repository: string): Promise<APIResponse> {
-    return this.request.get(this.endpoint("repos", owner, repository), {
-      headers: { Accept: "application/vnd.github+json" },
-    });
+    return this.request.get(
+      this.endpoint(ApiPathSegment.Repositories, owner, repository),
+      {
+        headers: { [HttpHeader.Accept]: GitHubMediaType.Json },
+      },
+    );
   }
 
   listUserRepositories(username: string, perPage: number): Promise<APIResponse> {
@@ -18,40 +27,48 @@ export class GitHubApiService {
       throw new Error("perPage must be an integer between 1 and 100.");
     }
 
-    const url = new URL(this.endpoint("users", username, "repos"));
+    const url = new URL(
+      this.endpoint(ApiPathSegment.Users, username, ApiPathSegment.Repositories),
+    );
     url.searchParams.set("per_page", String(perPage));
 
     return this.request.get(url.toString(), {
-      headers: { Accept: "application/vnd.github+json" },
+      headers: { [HttpHeader.Accept]: GitHubMediaType.Json },
     });
   }
 
   getAuthenticatedUser(token: string): Promise<APIResponse> {
-    return this.request.get(this.endpoint("user"), {
+    return this.request.get(this.endpoint(ApiPathSegment.User), {
       headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
+        [HttpHeader.Accept]: GitHubMediaType.Json,
+        [HttpHeader.Authorization]: `${AuthorizationScheme.Bearer} ${token}`,
       },
     });
   }
 
   createPrivateRepository(name: string, token: string): Promise<APIResponse> {
-    return this.request.post(this.endpoint("user", "repos"), {
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
+    return this.request.post(
+      this.endpoint(ApiPathSegment.User, ApiPathSegment.Repositories),
+      {
+        headers: {
+          [HttpHeader.Accept]: GitHubMediaType.Json,
+          [HttpHeader.Authorization]: `${AuthorizationScheme.Bearer} ${token}`,
+        },
+        data: { name, private: true, auto_init: true },
       },
-      data: { name, private: true, auto_init: true },
-    });
+    );
   }
 
   deleteRepository(owner: string, repository: string, token: string): Promise<APIResponse> {
-    return this.request.delete(this.endpoint("repos", owner, repository), {
-      headers: {
-        Accept: "application/vnd.github+json",
-        Authorization: `Bearer ${token}`,
+    return this.request.delete(
+      this.endpoint(ApiPathSegment.Repositories, owner, repository),
+      {
+        headers: {
+          [HttpHeader.Accept]: GitHubMediaType.Json,
+          [HttpHeader.Authorization]: `${AuthorizationScheme.Bearer} ${token}`,
+        },
       },
-    });
+    );
   }
 
   private endpoint(...segments: string[]): string {

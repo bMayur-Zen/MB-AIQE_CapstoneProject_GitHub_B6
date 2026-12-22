@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { EnvironmentVariable } from "./enums.js";
 
 type GitHubCredentials = Readonly<{
   username: string;
@@ -7,7 +8,7 @@ type GitHubCredentials = Readonly<{
 
 const placeholderValue = "replace-me";
 
-function readUrl(name: string, fallback: string): string {
+function readUrl(name: EnvironmentVariable, fallback: string): string {
   const value = process.env[name]?.trim() || fallback;
   let url: URL;
 
@@ -24,27 +25,28 @@ function readUrl(name: string, fallback: string): string {
   return value.replace(/\/+$/, "");
 }
 
-function readOptionalValue(name: string): string | undefined {
+function readOptionalValue(name: EnvironmentVariable): string | undefined {
   const value = process.env[name]?.trim();
   return value && value.toLowerCase() !== placeholderValue ? value : undefined;
 }
 
 export const env = Object.freeze({
-  githubBaseUrl: readUrl("GITHUB_BASE_URL", "https://github.com"),
-  githubApiUrl: readUrl("GITHUB_API_URL", "https://api.github.com"),
-  githubUsername: readOptionalValue("GITHUB_USERNAME"),
-  githubToken: readOptionalValue("GITHUB_TOKEN"),
-  githubStorageState: readOptionalValue("GITHUB_STORAGE_STATE"),
-  enableWriteTests: process.env.GITHUB_ENABLE_WRITE_TESTS?.trim().toLowerCase() === "true",
+  githubBaseUrl: readUrl(EnvironmentVariable.GitHubBaseUrl, "https://github.com"),
+  githubApiUrl: readUrl(EnvironmentVariable.GitHubApiUrl, "https://api.github.com"),
+  githubUsername: readOptionalValue(EnvironmentVariable.GitHubUsername),
+  githubToken: readOptionalValue(EnvironmentVariable.GitHubToken),
+  githubStorageState: readOptionalValue(EnvironmentVariable.GitHubStorageState),
+  enableWriteTests:
+    process.env[EnvironmentVariable.GitHubEnableWriteTests]?.trim().toLowerCase() ===
+    "true",
 });
 
 export function requireGitHubCredentials(): GitHubCredentials {
   const { githubUsername, githubToken } = env;
   if (!githubUsername || !githubToken) {
-    const missing = [
-      !githubUsername && "GITHUB_USERNAME",
-      !githubToken && "GITHUB_TOKEN",
-    ].filter(Boolean);
+    const missing: EnvironmentVariable[] = [];
+    if (!githubUsername) missing.push(EnvironmentVariable.GitHubUsername);
+    if (!githubToken) missing.push(EnvironmentVariable.GitHubToken);
     throw new Error(
       `Set ${missing.join(" and ")} in .env to run authenticated GitHub tests.`,
     );

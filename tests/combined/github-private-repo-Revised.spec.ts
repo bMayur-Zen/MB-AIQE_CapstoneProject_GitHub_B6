@@ -1,23 +1,32 @@
 import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { env } from '../../config/env.js';
+import {
+  ApiPathSegment,
+  AuthorizationScheme,
+  EnvironmentVariable,
+  GitHubMediaType,
+  HttpHeader,
+  HttpStatus,
+} from '../../config/enums.js';
 
 const apiUrl = (path: string) => new URL(path, env.githubApiUrl).toString();
 
 test('GitHub Repository CRUD API Test', async ({ request }) => {
   test.skip(
     !env.enableWriteTests,
-    'Set GITHUB_ENABLE_WRITE_TESTS=true to run this write-capable test.',
+    `Set ${EnvironmentVariable.GitHubEnableWriteTests}=true to run this write-capable test.`,
   );
 
-  const token = process.env.GITHUB_TOKEN;
+  const token = env.githubToken;
 
   if (!token) {
-    throw new Error('GITHUB_TOKEN is not configured');
+    throw new Error(`${EnvironmentVariable.GitHubToken} is not configured`);
   }
 
   const headers = {
-    Authorization: `Bearer ${token}`
+    [HttpHeader.Accept]: GitHubMediaType.Json,
+    [HttpHeader.Authorization]: `${AuthorizationScheme.Bearer} ${token}`,
   };
 
   const repoName = `pw-api-test-${randomUUID()}`;
@@ -30,28 +39,31 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
 
     console.log('Creating GitHub repository...');
 
-    const createResponse = await request.post(apiUrl('/user/repos'), {
-      headers,
-      data: {
-        name: repoName,
-        description: 'Repository created by Playwright API',
-        private: true,
-        auto_init: true
-      }
-    });
+    const createResponse = await request.post(
+      apiUrl(`/${ApiPathSegment.User}/${ApiPathSegment.Repositories}`),
+      {
+        headers,
+        data: {
+          name: repoName,
+          description: 'Repository created by Playwright API',
+          private: true,
+          auto_init: true
+        }
+      },
+    );
 
     // Capture created repository for safe cleanup.
-    if (createResponse.status() === 201) {
+    if (createResponse.status() === HttpStatus.Created) {
       const createdRepo = await createResponse.json();
 
-      repoPath = apiUrl(`/repos/${createdRepo.full_name}`);
+      repoPath = apiUrl(`/${ApiPathSegment.Repositories}/${createdRepo.full_name}`);
       repoId = createdRepo.id;
 
       expect(createdRepo.name).toBe(repoName);
       expect(createdRepo.private).toBe(true);
     }
 
-    expect(createResponse.status()).toBe(201);
+    expect(createResponse.status()).toBe(HttpStatus.Created);
 
     console.log(`Repository created: ${repoName}`);
 
@@ -61,7 +73,7 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
       headers
     });
 
-    expect(getResponse.status()).toBe(200);
+    expect(getResponse.status()).toBe(HttpStatus.Ok);
 
     const repoDetails = await getResponse.json();
 
@@ -85,7 +97,7 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
       }
     });
 
-    expect(updateResponse.status()).toBe(200);
+    expect(updateResponse.status()).toBe(HttpStatus.Ok);
 
     const updatedRepo = await updateResponse.json();
 
@@ -100,7 +112,7 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
       headers
     });
 
-    expect(verifyResponse.status()).toBe(200);
+    expect(verifyResponse.status()).toBe(HttpStatus.Ok);
 
     const verifiedRepo = await verifyResponse.json();
 
@@ -123,7 +135,7 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
         headers
       });
 
-      if (currentResponse.status() !== 200) {
+      if (currentResponse.status() !== HttpStatus.Ok) {
         throw new Error(
           `Cannot verify repository before cleanup: ${currentResponse.status()}`
         );
@@ -142,7 +154,7 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
         headers
       });
 
-      expect(deleteResponse.status()).toBe(204);
+      expect(deleteResponse.status()).toBe(HttpStatus.NoContent);
 
       console.log('Repository deleted successfully');
 
@@ -152,7 +164,7 @@ test('GitHub Repository CRUD API Test', async ({ request }) => {
         headers
       });
 
-      expect(deletedRepoResponse.status()).toBe(404);
+      expect(deletedRepoResponse.status()).toBe(HttpStatus.NotFound);
 
       console.log('Repository deletion verified');
     }
